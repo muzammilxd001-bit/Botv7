@@ -60,11 +60,6 @@ import { handleEmbedCommand } from "./embeds";
 import { handleStatusRoleCommand } from "./statusRole";
 import { handleGuildTagRoleCommand } from "./guildTagRole";
 import { handleAutoEmergencyCommand } from "./emergency";
-import { handleRobCommand } from "./rob";
-import { handleBankCommand } from "./bank";
-import { handleSetGamblingCommand } from "./gamblingChannel";
-import { handleCoinflipCommand, handleGambleCommand, logGamblingError } from "./gambling";
-import { handleMinesCommand, minesNoticeEmbed } from "./mines";
 import { logger } from "../lib/logger";
 import { isActiveBotGuild } from "./guildPolicy";
 import { handleSetCommandBlacklistChannel, shouldIgnoreCommands } from "./commandBlacklist";
@@ -121,10 +116,6 @@ export async function handleMessage(
     await handleDailyCommand(message);
     return;
   }
-  if (lower === "!setgambling" || lower.startsWith("!setgambling ")) {
-    await handleSetGamblingCommand(message, content.split(/\s+/).slice(1));
-    return;
-  }
   if (lower === "!embed" || lower.startsWith("!embed ")) {
     await handleEmbedCommand(message);
     return;
@@ -133,34 +124,6 @@ export async function handleMessage(
     await handleCreditGameCommand(message, content.split(/\s+/).slice(1));
     return;
   }
-  if (lower === "!coinflip" || lower.startsWith("!coinflip ") || lower === "!cf" || lower.startsWith("!cf ")) {
-    try {
-      await handleCoinflipCommand(message, content.split(/\s+/).slice(1));
-    } catch (error) {
-      logGamblingError(error, incomingMessage.guild.id, message.author.id);
-      await message.reply("❌ Could not process the coinflip right now. Please try again.");
-    }
-    return;
-  }
-  if (lower === "!mines" || lower.startsWith("!mines ") || lower === "!mine" || lower.startsWith("!mine ")) {
-    try {
-      await handleMinesCommand(message, content.split(/\s+/).slice(1));
-    } catch (error) {
-      logGamblingError(error, incomingMessage.guild.id, message.author.id);
-      await message.reply({ embeds: [minesNoticeEmbed("❌ Could not process the Mines game right now. Please try again.")] });
-    }
-    return;
-  }
-  if (lower === "!gamble" || lower.startsWith("!gamble ")) {
-    try {
-      await handleGambleCommand(message, content.split(/\s+/).slice(1));
-    } catch (error) {
-      logGamblingError(error, incomingMessage.guild.id, message.author.id);
-      await message.reply("❌ Could not process the gambling command right now. Please try again.");
-    }
-    return;
-  }
-
   // ── Giveaway ──────────────────────────────────────────────────────────────
   if (lower === "!gstart" || lower.startsWith("!gstart ")) {
     await handleGstart(client, message);
@@ -300,14 +263,6 @@ export async function handleMessage(
     await handleCreditCommand(message);
   } else if (lower === "!cash" || lower.startsWith("!cash ")) {
     await handleCreditCommand(message);
-  } else if (
-    lower === "!bank" || lower.startsWith("!bank ") ||
-    lower === "!deposit" || lower.startsWith("!deposit ") ||
-    lower === "!withdraw" || lower.startsWith("!withdraw ")
-  ) {
-    await handleBankCommand(message);
-  } else if (lower === "!rob" || lower.startsWith("!rob ")) {
-    await handleRobCommand(message);
   } else if (lower === "!shop" || lower.startsWith("!shop ")) {
     const args = content.split(/\s+/).slice(1);
     await handleRoleShopCommand(message, args);

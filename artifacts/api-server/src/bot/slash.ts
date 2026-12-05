@@ -23,19 +23,6 @@ const slashCommands = [
     .setName("help")
     .setDescription("Show the complete command help menu."),
   new SlashCommandBuilder()
-    .setName("coinflip")
-    .setDescription("Bet credits on a coin flip.")
-    .addStringOption((o) => o.setName("side").setDescription("Heads or tails").setChoices(
-      { name: "Heads", value: "heads" },
-      { name: "Tails", value: "tails" },
-    ).setRequired(true))
-    .addIntegerOption((o) => o.setName("bet").setDescription("Credits to wager (1–250000)").setMinValue(1).setMaxValue(250000).setRequired(true)),
-  new SlashCommandBuilder()
-    .setName("mines")
-    .setDescription("Play Mines for credits.")
-    .addIntegerOption((o) => o.setName("bet").setDescription("Credits to wager (1–250000)").setMinValue(1).setMaxValue(250000).setRequired(true))
-    .addIntegerOption((o) => o.setName("mine_count").setDescription("Number of mines (1–8, default 3)").setMinValue(1).setMaxValue(8)),
-  new SlashCommandBuilder()
     .setName("gstart")
     .setDescription("Start a giveaway.")
     .addStringOption((o) => o.setName("duration").setDescription("Duration, e.g. 30s, 5m, 2h, 1d").setRequired(true))
@@ -335,10 +322,6 @@ const slashCommands = [
       .addChannelOption((o) => o.setName("channel").setDescription("Channel to remove; omit to clear all").addChannelTypes(ChannelType.GuildText)))
     .addSubcommand((sub) => sub.setName("status").setDescription("List announcement channels.")),
   new SlashCommandBuilder()
-    .setName("setgambling")
-    .setDescription("Choose the channel where gambling commands can be used.")
-    .addChannelOption((o) => o.setName("channel").setDescription("Gambling text channel")),
-  new SlashCommandBuilder()
     .setName("wbstop")
     .setDescription("Stop the current Word Bomb game."),
   new SlashCommandBuilder()
@@ -587,12 +570,6 @@ function buildLegacyContent(interaction: ChatInputCommandInteraction): string {
     }
     case "afk":
       return `!afk ${string("status")}`.trim();
-    case "coinflip":
-      return `!coinflip ${string("side")} ${integer("bet")}`;
-    case "mines": {
-      const mineCount = integer("mine_count");
-      return `!mines ${integer("bet")}${mineCount === null ? "" : ` ${mineCount}`}`;
-    }
     case "warn":
       return `!warn ${mentionContent(interaction, "user")} ${string("reason")}`.trim();
     case "warnings":
@@ -662,10 +639,6 @@ function buildLegacyContent(interaction: ChatInputCommandInteraction): string {
       if (action === "set" && channel) return `!setchatreward <#${channel.id}>`;
       if (action === "remove") return channel ? `!setchatreward remove <#${channel.id}>` : "!setchatreward remove";
       return "!setchatreward status";
-    }
-    case "setgambling": {
-      const channel = interaction.options.getChannel("channel");
-      return channel ? `!setgambling <#${channel.id}>` : "!setgambling status";
     }
     case "games":
       return "!games";

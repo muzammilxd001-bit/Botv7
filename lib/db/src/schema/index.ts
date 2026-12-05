@@ -35,6 +35,7 @@ export * from "./bot-flag-drop-settings";
 export * from "./bot-experience-boosts";
 export * from "./bot-tickets";
 export * from "./bot-role-shop";
+export * from "./bot-temporary-role-purchases";
 export * from "./bot-custom-embeds";
 export * from "./bot-status-roles";
 export * from "./bot-guild-tag-roles";

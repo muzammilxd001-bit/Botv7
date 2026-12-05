@@ -71,7 +71,7 @@ export async function handleCoinflipCommand(message: Message, args: string[] = m
     await tx.insert(botMiningProfilesTable)
       .values({ guildId: guild.id, userId: message.author.id })
       .onConflictDoNothing();
-    const [profile] = await tx.select({ coins: botMiningProfilesTable.coins })
+    const [profile] = await tx.select({ coins: botMiningProfilesTable.gamblingCoins })
       .from(botMiningProfilesTable)
       .where(and(
         eq(botMiningProfilesTable.guildId, guild.id),
@@ -90,7 +90,7 @@ export async function handleCoinflipCommand(message: Message, args: string[] = m
     if (balance > MAX_BALANCE) return { status: "maximum" as const };
 
     await tx.update(botMiningProfilesTable)
-      .set({ coins: balance, updatedAt: new Date() })
+      .set({ gamblingCoins: balance, updatedAt: new Date() })
       .where(and(
         eq(botMiningProfilesTable.guildId, guild.id),
         eq(botMiningProfilesTable.userId, message.author.id),
@@ -99,7 +99,7 @@ export async function handleCoinflipCommand(message: Message, args: string[] = m
   });
 
   if (result.status === "insufficient") {
-    await message.reply(`You only have **${result.balance.toLocaleString()} credits** to bet.`);
+    await message.reply(`You only have **${result.balance.toLocaleString()} gambling credits** to bet. Use \`!gamblingcredits deposit <amount|all>\` to add funds.`);
     return;
   }
   if (result.status === "maximum") {

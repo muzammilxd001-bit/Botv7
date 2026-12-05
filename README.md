@@ -33,7 +33,9 @@ The bot service must remain running continuously because Discord bots require a 
 
 ## Credits
 
-Members earn 20 credits from chat once per minute. Use `!credit` to check the server balance.
+Members earn 20 credits from chat once per minute. Use `!credit` to check the wallet. Role shop, chat rewards, and game drops use these credits. Gambling commands, robbing, and banking are not enabled in this bot; the gambling games are intended to run in a separate bot.
+
+Role shop listings may be temporary: admins can use `!shop add @role <price> 12h` to grant a role for 12 hours. Omit the duration for permanent roles. When a temporary role is purchased again while active, its expiry extends by the configured duration; expired roles are automatically removed.
 
 ## Scheduled drops
 

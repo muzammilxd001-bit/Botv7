@@ -6,6 +6,7 @@ export const botRoleShopTable = pgTable(
     guildId: text("guild_id").notNull(),
     roleId: text("role_id").notNull(),
     price: integer("price").notNull(),
+    durationSeconds: integer("duration_seconds"),
     configuredBy: text("configured_by").notNull(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
   },

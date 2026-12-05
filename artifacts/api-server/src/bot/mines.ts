@@ -144,7 +144,7 @@ function gameContainer(game: MinesGame, status?: string, disabled = false, revea
 
 async function settleWager(game: MinesGame, requestedPayout: number): Promise<number> {
   return db.transaction(async (tx) => {
-    const [profile] = await tx.select({ coins: botMiningProfilesTable.coins })
+    const [profile] = await tx.select({ coins: botMiningProfilesTable.gamblingCoins })
       .from(botMiningProfilesTable)
       .where(and(
         eq(botMiningProfilesTable.guildId, game.guildId),
@@ -155,7 +155,7 @@ async function settleWager(game: MinesGame, requestedPayout: number): Promise<nu
 
     const payout = Math.min(requestedPayout, MAX_CREDIT_BALANCE - profile.coins);
     await tx.update(botMiningProfilesTable)
-      .set({ coins: profile.coins + payout, updatedAt: new Date() })
+      .set({ gamblingCoins: profile.coins + payout, updatedAt: new Date() })
       .where(and(
         eq(botMiningProfilesTable.guildId, game.guildId),
         eq(botMiningProfilesTable.userId, game.userId),
@@ -267,8 +267,9 @@ export async function handleMinesCommand(message: Message, args: string[] = mess
         .setTitle("💣 Mines Help")
         .setDescription("Play a 3×3 board with 1–8 mines (default 3). Open safe tiles to raise your cash-out; use the board's **Cash out** button or `!mines cashout` to collect. Hit a mine and lose your wager.")
         .addFields(
-          { name: "Bet", value: "`!mines <amount> [mine-count]` or `!mine <amount> [mine-count]` (1–250,000 credits)." },
-          { name: "All in", value: "`!mines all` wagers your full wallet balance. Add a mine count with `!mines all 5`." },
+          { name: "Bet", value: "`!mines <amount> [mine-count]` or `!mine <amount> [mine-count]` (1–250,000 gambling credits)." },
+          { name: "All in", value: "`!mines all` wagers your full gambling wallet balance. Add a mine count with `!mines all 5`." },
+          { name: "Gambling wallet", value: "Check it with `!gamblingcredits`; move normal credits in with `!gamblingcredits deposit <amount|all>`." },
         )],
     });
     return;
@@ -316,7 +317,7 @@ export async function handleMinesCommand(message: Message, args: string[] = mess
       await tx.insert(botMiningProfilesTable)
         .values({ guildId: guild.id, userId: message.author.id })
         .onConflictDoNothing();
-      const [profile] = await tx.select({ coins: botMiningProfilesTable.coins })
+      const [profile] = await tx.select({ coins: botMiningProfilesTable.gamblingCoins })
         .from(botMiningProfilesTable)
         .where(and(
           eq(botMiningProfilesTable.guildId, guild.id),
@@ -329,7 +330,7 @@ export async function handleMinesCommand(message: Message, args: string[] = mess
       game.bet = wager;
 
       await tx.update(botMiningProfilesTable)
-        .set({ coins: profile.coins - wager, updatedAt: new Date() })
+        .set({ gamblingCoins: profile.coins - wager, updatedAt: new Date() })
         .where(and(
           eq(botMiningProfilesTable.guildId, guild.id),
           eq(botMiningProfilesTable.userId, message.author.id),

@@ -16,6 +16,7 @@ import { handleJtcInteraction, handleVoiceStateUpdate, startTempChannelCleanupSc
 import { handleTicketInteraction } from "./tickets";
 import { logger } from "../lib/logger";
 import { isActiveBotGuild } from "./guildPolicy";
+import { startTemporaryRoleExpiryScheduler } from "./roleShop";
 import { processUserMessageAutomations, sendMemberMessage } from "./automation";
 import { handleGameAnswerInteraction, handleGameDropInteraction, handleNicknameGameMemberUpdate } from "./games";
 import { DROP_REACTIONS, handleCreditDropReaction, startCreditDropScheduler } from "./crates";
@@ -57,6 +58,7 @@ export function createBot(): Client {
     startReminderScheduler(client);
     startCreditDropScheduler(client);
     startFlagDropScheduler(client);
+    startTemporaryRoleExpiryScheduler(client);
     void registerSlashCommands(client);
   });
 
